@@ -79,7 +79,12 @@ function Home() {
 
   const handlePageChange = (newPage) => {
     dispatch(setCurrentPage(newPage));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const scrollArea = document.querySelector(".main-scroll-area");
+    if (scrollArea) {
+      scrollArea.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const seoTitle = filters.search

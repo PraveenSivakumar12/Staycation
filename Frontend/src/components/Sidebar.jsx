@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { resetFilters, setFilters } from "../features/hotels/hotelsSlice";
 import "./Sidebar.css";
 
-function SidebarForm({ appliedFilters }) {
+function SidebarForm({ appliedFilters, onAfterAction }) {
   const dispatch = useDispatch();
 
   const [localFilters, setLocalFilters] = useState({
@@ -15,19 +15,35 @@ function SidebarForm({ appliedFilters }) {
   const handleApply = (e) => {
     e.preventDefault();
     dispatch(setFilters(localFilters));
+    if (onAfterAction) onAfterAction();
   };
 
   const handleReset = () => {
     setLocalFilters({ search: "", minPrice: "", maxPrice: "" });
     dispatch(resetFilters());
+    if (onAfterAction) onAfterAction();
   };
 
   return (
     <form className="filter" onSubmit={handleApply}>
-      <h2>Find Your Stay</h2>
-      <p className="filter-subtitle">
-        Search by hotel title or filter by price range.
-      </p>
+      <div className="filter-header-row">
+        <div>
+          <h2>Find Your Stay</h2>
+          <p className="filter-subtitle">
+            Search by hotel title or filter by price range.
+          </p>
+        </div>
+        {onAfterAction && (
+          <button
+            type="button"
+            className="mobile-filter-close"
+            onClick={onAfterAction}
+            aria-label="Close filters"
+          >
+            &times;
+          </button>
+        )}
+      </div>
 
       <div className="filter-group">
         <label htmlFor="sidebar-search">Hotel Title</label>
@@ -84,11 +100,54 @@ function SidebarForm({ appliedFilters }) {
 
 function Sidebar() {
   const appliedFilters = useSelector((state) => state.hotels.filters);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
   const filterKey = `${appliedFilters.search}-${appliedFilters.minPrice}-${appliedFilters.maxPrice}`;
+  const activeCount = [
+    appliedFilters.search.trim(),
+    appliedFilters.minPrice,
+    appliedFilters.maxPrice,
+  ].filter(Boolean).length;
 
   return (
-    <aside className="side-bar">
-      <SidebarForm key={filterKey} appliedFilters={appliedFilters} />
+    <aside className="side-bar-wrapper">
+      {/* Single Filter button shown only on mobile */}
+      <button
+        type="button"
+        className="mobile-filter-toggle"
+        onClick={() => setMobileFiltersOpen((prev) => !prev)}
+        aria-expanded={mobileFiltersOpen}
+      >
+        <span className="mobile-filter-label">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+          </svg>
+          Filter Hotels
+          {activeCount > 0 && (
+            <span className="filter-count-badge">{activeCount}</span>
+          )}
+        </span>
+        <span>{mobileFiltersOpen ? "Hide" : "Open"}</span>
+      </button>
+
+      {/* Filter panel: always visible on desktop, toggled on mobile */}
+      <div className={`side-bar ${mobileFiltersOpen ? "mobile-open" : ""}`}>
+        <SidebarForm
+          key={filterKey}
+          appliedFilters={appliedFilters}
+          onAfterAction={() => setMobileFiltersOpen(false)}
+        />
+      </div>
     </aside>
   );
 }

@@ -12,15 +12,17 @@ function MainLayout() {
     <div className="app-shell">
       <Navbar />
 
-      <div className="main-container">
-        {isHomePage && <Sidebar />}
+      <div className="main-scroll-area">
+        <div className="main-container">
+          {isHomePage && <Sidebar />}
 
-        <main className="content">
-          <Outlet />
-        </main>
+          <main className="content">
+            <Outlet />
+          </main>
+        </div>
+
+        <Footer />
       </div>
-
-      <Footer />
     </div>
   );
 }

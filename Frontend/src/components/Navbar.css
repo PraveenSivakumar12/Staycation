@@ -1,17 +1,26 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
   width: 100%;
-  padding: 14px 5%;
+  padding: 12px 5%;
   background: #edf6ff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
+  gap: 20px;
   box-sizing: border-box;
-  box-shadow: 0 2px 12px rgba(40, 90, 140, 0.08);
+  box-shadow: 0 2px 12px rgba(40, 90, 140, 0.1);
   font-family: 'DM Sans', sans-serif;
+}
+
+.navbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .brand-link {
@@ -22,8 +31,8 @@
 }
 
 .image-logo {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   border-radius: 8px;
 }
@@ -35,12 +44,58 @@
   color: #244f78;
 }
 
+/* Hamburger button (hidden on desktop) */
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  border: 1px solid #c6dff5;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.hamburger-line {
+  width: 22px;
+  height: 2.5px;
+  background-color: #244f78;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(1) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-btn.open .hamburger-line:nth-child(3) {
+  transform: translateY(-7.5px) rotate(-45deg);
+}
+
+/* Right side container on desktop */
+.navbar-menu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  min-width: 0;
+}
+
 .navbar-search {
   display: flex;
   align-items: center;
   flex: 1;
-  max-width: 400px;
-  min-width: 220px;
+  max-width: 380px;
+  min-width: 200px;
   background: #ffffff;
   border: 1px solid #c6dff5;
   border-radius: 25px;
@@ -76,7 +131,8 @@
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 22px;
+  flex-shrink: 0;
 }
 
 .nav-links a {
@@ -95,10 +151,50 @@
   border-bottom-color: #347fb5;
 }
 
+/* Mobile view: 3-line hamburger on right opposite to logo */
 @media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 4%;
+  }
+
+  .navbar-top {
+    width: 100%;
+  }
+
+  .hamburger-btn {
+    display: flex;
+  }
+
+  .navbar-menu {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-top: 14px;
+    margin-top: 12px;
+    border-top: 1px solid #d4e3f1;
+  }
+
+  .navbar-menu.show {
+    display: flex;
+  }
+
   .navbar-search {
-    order: 3;
     max-width: 100%;
-    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .nav-links a {
+    width: 100%;
+    padding: 8px 4px;
   }
 }
