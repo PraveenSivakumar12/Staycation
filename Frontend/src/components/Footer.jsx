@@ -16,8 +16,8 @@ function Footer() {
         <div className="footer-links">
           <h4>Quick Links</h4>
           <Link to="/">Home</Link>
-          <Link to="/add-hotel">Add Hotel</Link>
           <Link to="/about">About Us</Link>
+          <Link to="/add-hotel">Add Hotel</Link>
         </div>
 
         <div className="footer-contact">
@@ -28,7 +28,8 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        &copy; {new Date().getFullYear()} Staycation Hotel Listings. All rights reserved.
+        &copy; {new Date().getFullYear()} Staycation Hotel Listings. All rights
+        reserved.
       </div>
     </footer>
   );

@@ -75,18 +75,18 @@ function Navbar() {
             Home
           </NavLink>
           <NavLink
-            to="/add-hotel"
-            onClick={closeMenu}
-            className={({ isActive }) => (isActive ? "nav-active" : "")}
-          >
-            Add Hotel
-          </NavLink>
-          <NavLink
             to="/about"
             onClick={closeMenu}
             className={({ isActive }) => (isActive ? "nav-active" : "")}
           >
             About Us
+          </NavLink>
+          <NavLink
+            to="/add-hotel"
+            onClick={closeMenu}
+            className={({ isActive }) => (isActive ? "nav-active" : "")}
+          >
+            Add Hotel
           </NavLink>
         </nav>
       </div>
