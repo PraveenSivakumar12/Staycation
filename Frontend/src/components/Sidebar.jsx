@@ -1,80 +1,96 @@
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { resetFilters, setFilters } from "../features/hotels/hotelsSlice";
+import "./Sidebar.css";
 
-import './Sidebar.css'
+function SidebarForm({ appliedFilters }) {
+  const dispatch = useDispatch();
 
-function Sidebar({ filters, setFilters, onApply ,onResetFilter}) {
+  const [localFilters, setLocalFilters] = useState({
+    search: appliedFilters.search,
+    minPrice: appliedFilters.minPrice,
+    maxPrice: appliedFilters.maxPrice,
+  });
+
+  const handleApply = (e) => {
+    e.preventDefault();
+    dispatch(setFilters(localFilters));
+  };
+
+  const handleReset = () => {
+    setLocalFilters({ search: "", minPrice: "", maxPrice: "" });
+    dispatch(resetFilters());
+  };
+
   return (
-    <div className="side-bar">
-      <div className="filter">
+    <form className="filter" onSubmit={handleApply}>
+      <h2>Find Your Stay</h2>
+      <p className="filter-subtitle">
+        Search by hotel title or filter by price range.
+      </p>
 
-        <h2>Find Your Stay</h2>
-        <p className="filter-subtitle">
-          Filter hotels to find your perfect stay.
-        </p>
+      <div className="filter-group">
+        <label htmlFor="sidebar-search">Hotel Title</label>
+        <input
+          id="sidebar-search"
+          type="text"
+          placeholder="e.g., Ocean Breeze, Palace..."
+          value={localFilters.search}
+          onChange={(e) =>
+            setLocalFilters({ ...localFilters, search: e.target.value })
+          }
+        />
+      </div>
 
-        <div className="filter-group">
-          <label>Place</label>
+      <div className="filter-group">
+        <label>Price Range (₹)</label>
+
+        <div className="price-inputs">
           <input
-            type="text"
-            placeholder="Enter place or location"
-            value={filters.place}
+            type="number"
+            placeholder="Min"
+            min="0"
+            value={localFilters.minPrice}
             onChange={(e) =>
-              setFilters({ ...filters, place: e.target.value })
+              setLocalFilters({ ...localFilters, minPrice: e.target.value })
             }
+            aria-label="Minimum price"
+          />
+
+          <span>to</span>
+
+          <input
+            type="number"
+            placeholder="Max"
+            min="0"
+            value={localFilters.maxPrice}
+            onChange={(e) =>
+              setLocalFilters({ ...localFilters, maxPrice: e.target.value })
+            }
+            aria-label="Maximum price"
           />
         </div>
-
-        <div className="filter-group">
-          <label>City</label>
-          <select
-            value={filters.city}
-            onChange={(e) =>
-              setFilters({ ...filters, city: e.target.value })
-            }
-          >
-            <option value="">Select City</option>
-            <option value="Chennai">Chennai</option>
-            <option value="Coimbatore">Coimbatore</option>
-            <option value="Tiruppur">Tiruppur</option>
-            <option value="Ooty">Ooty</option>
-            <option value="Kodaikanal">Kodaikanal</option>
-          </select>
-        </div>
-
-        <div className="filter-group">
-          <label>Price Range (₹)</label>
-
-          <div className="price-inputs">
-            <input
-              type="number"
-              placeholder="Min"
-              value={filters.minPrice}
-              onChange={(e) =>
-                setFilters({ ...filters, minPrice: e.target.value })
-              }
-            />
-
-            <span>to</span>
-
-            <input
-              type="number"
-              placeholder="Max"
-              value={filters.maxPrice}
-              onChange={(e) =>
-                setFilters({ ...filters, maxPrice: e.target.value })
-              }
-            />
-          </div>
-        </div>
-
-        <button className="filter-btn" onClick={onApply}>
-          Apply Filters
-        </button>
-        <button className='reset-btn' onClick={onResetFilter}>
-          Reset Filters
-        </button>
       </div>
-    </div>
-  )
+
+      <button type="submit" className="filter-btn">
+        Apply Filters
+      </button>
+      <button type="button" className="reset-btn" onClick={handleReset}>
+        Reset Filters
+      </button>
+    </form>
+  );
 }
 
-export default Sidebar
+function Sidebar() {
+  const appliedFilters = useSelector((state) => state.hotels.filters);
+  const filterKey = `${appliedFilters.search}-${appliedFilters.minPrice}-${appliedFilters.maxPrice}`;
+
+  return (
+    <aside className="side-bar">
+      <SidebarForm key={filterKey} appliedFilters={appliedFilters} />
+    </aside>
+  );
+}
+
+export default Sidebar;

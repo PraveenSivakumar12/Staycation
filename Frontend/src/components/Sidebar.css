@@ -1,9 +1,9 @@
-
 .side-bar {
   width: 280px;
-  min-height: 400px;
-  padding: 20px;
-  background: #f0f7ff;
+  min-width: 280px;
+  padding: 22px;
+  background: #edf6ff;
+  border: 1px solid #d7e7f7;
   border-radius: 14px;
   box-sizing: border-box;
   font-family: 'DM Sans', sans-serif;
@@ -12,26 +12,27 @@
 .filter {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .filter h2 {
   color: #244f78;
-  font-size: 22px;
+  font-size: 21px;
   margin: 0;
   font-weight: 700;
 }
 
 .filter-subtitle {
-  color: #718096;
+  color: #5d7084;
   font-size: 13px;
-  margin: -14px 0 0;
+  margin: -10px 0 0;
+  line-height: 1.4;
 }
 
 .filter-group {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .filter-group label {
@@ -40,23 +41,21 @@
   font-weight: 600;
 }
 
-.filter-group input,
-.filter-group select {
+.filter-group input {
   width: 100%;
-  padding: 12px;
+  padding: 11px 12px;
   border: 1px solid #d4e3f1;
   border-radius: 8px;
-  background: white;
+  background: #ffffff;
   outline: none;
   font-size: 13px;
   color: #344f68;
   box-sizing: border-box;
 }
 
-.filter-group input:focus,
-.filter-group select:focus {
-  border-color: #438dc4;
-  box-shadow: 0 0 0 3px rgba(67, 141, 196, 0.1);
+.filter-group input:focus {
+  border-color: #347fb5;
+  box-shadow: 0 0 0 3px rgba(52, 127, 181, 0.12);
 }
 
 .price-inputs {
@@ -70,37 +69,45 @@
 }
 
 .price-inputs span {
-  color: #718096;
+  color: #64748b;
   font-size: 13px;
 }
 
 .filter-btn {
-  padding: 12px;
+  padding: 11px;
   border: none;
   border-radius: 8px;
   background: #347fb5;
-  color: white;
+  color: #ffffff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: background 0.2s ease;
 }
 
 .filter-btn:hover {
   background: #245f91;
 }
+
 .reset-btn {
-  padding: 12px;
+  padding: 11px;
   border: 1px solid #347fb5;
   border-radius: 8px;
-  background: white;
+  background: #ffffff;
   color: #347fb5;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: background 0.2s ease;
 }
 
 .reset-btn:hover {
   background: #e3f1fc;
+}
+
+@media (max-width: 860px) {
+  .side-bar {
+    width: 100%;
+    min-width: 0;
+  }
 }

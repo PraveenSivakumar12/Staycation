@@ -1,15 +1,23 @@
-
 const express = require("express");
 const router = express.Router();
 
 const upload = require("../middleware/uploadMiddleware");
-const { addHotel,getHotels,updateHotel,deleteHotel } = require("../controllers/hotelController");
+const {
+  addHotel,
+  getHotels,
+  getHotelById,
+  updateHotel,
+  deleteHotel,
+} = require("../controllers/hotelController");
 
 // Add hotel with image
 router.post("/", upload.single("image"), addHotel);
 
-//get hotel details
-router.get("/", getHotels); 
+// Get paginated & filtered hotels list
+router.get("/", getHotels);
+
+// Get single hotel by ID (for detail page)
+router.get("/:id", getHotelById);
 
 // Update hotel (image is optional)
 router.put("/:id", upload.single("image"), updateHotel);

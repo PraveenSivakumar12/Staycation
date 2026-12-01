@@ -1,145 +1,206 @@
-import "./Home.css";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Helmet } from "@dr.pogodin/react-helmet";
+import {
+  clearSuccessMessage,
+  deleteHotel,
+  fetchHotels,
+  resetFilters,
+  setCurrentPage,
+} from "../features/hotels/hotelsSlice";
 import HotelCard from "../ReuseComponent/HotelCard";
-import { useOutletContext } from "react-router-dom";
-import { useState } from "react";
-import Addhotel from "./Addhotel";
-import Hoteldetails from "../components/Hoteldetails";
+import HotelForm from "../ReuseComponent/HotelForm";
+import Pagination from "../ReuseComponent/Pagination";
+import PopupModal from "../ReuseComponent/PopupModal";
+import "./Home.css";
 
 function Home() {
-  const { appliedFilters } = useOutletContext();
-  const [showForm, setShowForm] = useState(false);
-  const [hotelDetails, setHotelDetails] = useState(null);
-  const [hotels, setHotels] = useState([
-    {
-      id: 1,
-      name: "Grand Palace Hotel",
-      city: "Coimbatore",
-      location: "Race Course",
-      price: 2500,
-      rating: 4.5,
-      image: "https://images.unsplash.com/photo-1566073771259-6a8506099945",
-      description:
-        "A comfortable luxury hotel with modern rooms and excellent service.",
-    },
-    {
-      id: 2,
-      name: "The Royal Residency",
-      city: "Tiruppur",
-      location: "Avinashi Road",
-      price: 1800,
-      rating: 4.2,
-      image: "https://images.unsplash.com/photo-1564501049412-61c2a3083791",
-      description:
-        "A peaceful stay with spacious rooms and convenient facilities.",
-    },
-    {
-      id: 3,
-      name: "Ocean Breeze Resort",
-      city: "Chennai",
-      location: "ECR Road",
-      price: 3500,
-      rating: 4.8,
-      image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d",
-      description:
-        "A beautiful resort offering a relaxing experience near the beach.",
-    },
-    {
-      id: 4,
-      name: "Green Valley Inn",
-      city: "Ooty",
-      location: "Botanical Garden Road",
-      price: 2200,
-      rating: 4.3,
-      image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb",
-      description:
-        "A scenic hotel surrounded by greenery and beautiful mountain views.",
-    },
-    {
-      id: 5,
-      name: "Mountain View Suites",
-      city: "Kodaikanal",
-      location: "Lake Road",
-      price: 3000,
-      rating: 4.6,
-      image: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2",
-      description:
-        "A relaxing accommodation with scenic views and comfortable rooms.",
-    },
+  const dispatch = useDispatch();
+  const {
+    items: hotels,
+    pagination,
+    filters,
+    status,
+    mutationStatus,
+    error,
+    successMessage,
+  } = useSelector((state) => state.hotels);
+
+  const [showFormModal, setShowFormModal] = useState(false);
+  const [hotelToEdit, setHotelToEdit] = useState(null);
+  const [hotelToDelete, setHotelToDelete] = useState(null);
+
+  // Fetch hotels whenever filters or current page change
+  useEffect(() => {
+    dispatch(fetchHotels());
+  }, [
+    dispatch,
+    filters.search,
+    filters.minPrice,
+    filters.maxPrice,
+    pagination.currentPage,
   ]);
 
-  const filteredHotels = hotels.filter((hotel) => {
-    const matchCity =
-      !appliedFilters.city ||
-      hotel.city.toLowerCase() === appliedFilters.city.toLowerCase();
+  const handleOpenAdd = () => {
+    setHotelToEdit(null);
+    setShowFormModal(true);
+  };
 
-    const matchPlace =
-      !appliedFilters.place ||
-      hotel.name.toLowerCase().includes(appliedFilters.place.toLowerCase()) ||
-      hotel.location.toLowerCase().includes(appliedFilters.place.toLowerCase());
+  const handleOpenEdit = (hotel) => {
+    setHotelToEdit(hotel);
+    setShowFormModal(true);
+  };
 
-    const matchMinPrice =
-      !appliedFilters.minPrice ||
-      hotel.price >= Number(appliedFilters.minPrice);
+  const handleCloseForm = () => {
+    setShowFormModal(false);
+    setHotelToEdit(null);
+  };
 
-    const matchMaxPrice =
-      !appliedFilters.maxPrice ||
-      hotel.price <= Number(appliedFilters.maxPrice);
+  const handleFormSuccess = () => {
+    dispatch(fetchHotels());
+  };
 
-    return matchCity && matchPlace && matchMinPrice && matchMaxPrice;
-  });
+  const handleConfirmDelete = async () => {
+    if (!hotelToDelete) return;
+    try {
+      await dispatch(deleteHotel(hotelToDelete.id)).unwrap();
+      setHotelToDelete(null);
+
+      // If we deleted the only hotel on a page > 1, step back one page
+      if (hotels.length === 1 && pagination.currentPage > 1) {
+        dispatch(setCurrentPage(pagination.currentPage - 1));
+      } else {
+        dispatch(fetchHotels());
+      }
+    } catch {
+      setHotelToDelete(null);
+    }
+  };
+
+  const handlePageChange = (newPage) => {
+    dispatch(setCurrentPage(newPage));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const seoTitle = filters.search
+    ? `Hotels matching "${filters.search}" | Staycation`
+    : "Staycation | Find & Manage Hotels";
 
   return (
-    <>
-      <div className="hotel-page">
-        <div className="hotel-page-header">
-          <h3>Staycation</h3>
-          <span>Make your trip restful and comfortable</span>
-          <button
-            type="button"
-            className="addhotel"
-            onClick={() => setShowForm(true)}
-          >
-            Add Hotel
-          </button>
-        </div>
-      </div>
-      {showForm && (
-        <Addhotel
-          onClose={() => setShowForm(false)}
-          onAddHotel={(newHotel) => {
-            console.log("Received in Home:", newHotel);
-
-            setHotels((previousHotels) => [...previousHotels, newHotel]);
-          }}
+    <div className="home-wrapper">
+      <Helmet>
+        <title>{seoTitle}</title>
+        <meta
+          name="description"
+          content="Browse, search, filter, add, edit, and explore hotels with interactive maps on Staycation."
         />
-      )}
+      </Helmet>
 
-      <div className="search-found">
-        {filteredHotels.length}{" "}
-        {filteredHotels.length === 1 ? "hotel found" : "hotels found"}
+      <div className="hotel-page-header">
+        <div className="header-text">
+          <h2>Explore Hotels</h2>
+          <span>Make your trip restful and comfortable</span>
+        </div>
+
+        <button type="button" className="addhotel" onClick={handleOpenAdd}>
+          + Add Hotel
+        </button>
       </div>
-      <div className="Hotel-list">
-        {filteredHotels.length === 0 ? (
-          <p>No hotels found matching your filters.</p>
-        ) : (
-          filteredHotels.map((hotel) => (
-            <HotelCard
-              key={hotel.id}
-              onClick={() => {
-                setHotelDetails(hotel);
-              }}
-              hotel={hotel}
-            />
-          ))
+
+      <div className="results-bar">
+        <span className="search-found">
+          {pagination.totalHotels}{" "}
+          {pagination.totalHotels === 1 ? "hotel found" : "hotels found"}
+        </span>
+        {pagination.totalHotels > 0 && (
+          <span className="page-summary">
+            Page {pagination.currentPage} of {pagination.totalPages}
+          </span>
         )}
       </div>
-      {hotelDetails && (
-        <Hoteldetails
-          hotel={hotelDetails}
-          onClose={() => setHotelDetails(null)}
+
+      {status === "loading" && (
+        <div className="state-message">Loading hotels...</div>
+      )}
+
+      {status === "failed" && (
+        <div className="state-message error-box">
+          <p>{error || "Could not load hotels from the server."}</p>
+          <button
+            type="button"
+            className="retry-btn"
+            onClick={() => dispatch(fetchHotels())}
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {status !== "loading" && status !== "failed" && hotels.length === 0 && (
+        <div className="state-message empty-box">
+          <p>No hotels found matching your filters.</p>
+          <button
+            type="button"
+            className="retry-btn"
+            onClick={() => dispatch(resetFilters())}
+          >
+            Clear Filters
+          </button>
+        </div>
+      )}
+
+      {status !== "loading" && hotels.length > 0 && (
+        <div className="Hotel-list">
+          {hotels.map((hotel) => (
+            <HotelCard
+              key={hotel.id}
+              hotel={hotel}
+              onEdit={handleOpenEdit}
+              onDelete={(item) => setHotelToDelete(item)}
+            />
+          ))}
+        </div>
+      )}
+
+      <Pagination
+        currentPage={pagination.currentPage}
+        totalPages={pagination.totalPages}
+        onPageChange={handlePageChange}
+      />
+
+      {showFormModal && (
+        <HotelForm
+          key={hotelToEdit ? hotelToEdit.id : "add-hotel"}
+          hotelToEdit={hotelToEdit}
+          onClose={handleCloseForm}
+          onSuccess={handleFormSuccess}
+          isModal
         />
       )}
-    </>
+
+      <PopupModal
+        isOpen={Boolean(hotelToDelete)}
+        type="confirm"
+        title="Delete Hotel?"
+        message={
+          hotelToDelete
+            ? `Are you sure you want to delete "${hotelToDelete.title}"?`
+            : ""
+        }
+        confirmText="Yes, Delete"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setHotelToDelete(null)}
+        isLoading={mutationStatus === "loading"}
+      />
+
+      <PopupModal
+        isOpen={Boolean(successMessage)}
+        type="success"
+        title="Success!"
+        message={successMessage}
+        onConfirm={() => dispatch(clearSuccessMessage())}
+      />
+    </div>
   );
 }
 

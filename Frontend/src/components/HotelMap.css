@@ -1,0 +1,128 @@
+.hotel-map-card {
+  margin-top: 24px;
+  background: #f8fbff;
+  border: 1px solid #dbe7f3;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.hotel-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.hotel-map-header h3 {
+  margin: 0 0 4px;
+  color: #244f78;
+  font-size: 18px;
+}
+
+.geo-status-text {
+  margin: 0;
+  font-size: 13px;
+  color: #5d7084;
+}
+
+.hotel-map-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.distance-badge {
+  background: #dcfce7;
+  color: #166534;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.refresh-geo-btn {
+  background: #ffffff;
+  color: #347fb5;
+  border: 1px solid #347fb5;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.refresh-geo-btn:hover {
+  background: #edf6ff;
+}
+
+.leaflet-map-box {
+  width: 100%;
+  height: 360px;
+  border-radius: 10px;
+  border: 1px solid #d4e3f1;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.pin-dot {
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.hotel-dot {
+  width: 18px;
+  height: 18px;
+  background: #e11d48;
+}
+
+.user-dot {
+  width: 14px;
+  height: 14px;
+  background: #2563eb;
+}
+
+.map-legend {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.legend-dot.hotel {
+  background: #e11d48;
+}
+
+.legend-dot.user {
+  background: #2563eb;
+}
+
+.external-map-link {
+  margin-left: auto;
+  color: #347fb5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.external-map-link:hover {
+  text-decoration: underline;
+}

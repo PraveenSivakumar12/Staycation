@@ -1,42 +1,112 @@
-.hotel-page {
-  font-family: 'Playfair Display', serif;
-  font-size: 15px;
-  font-weight: 700;
-  color: #244f78;
-  margin: 0;
+.home-wrapper {
+  width: 100%;
+  min-width: 0;
+  font-family: 'DM Sans', sans-serif;
 }
 
-.hotel-page-header{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
+.hotel-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e6eff7;
 }
-.addhotel{
-    border: none;
+
+.header-text h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #244f78;
+  margin: 0 0 4px;
+}
+
+.header-text span {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.addhotel {
+  border: none;
   background: #347fb5;
-  color: white;
-  padding: 11px 23px;
+  color: #ffffff;
+  padding: 11px 22px;
   border-radius: 25px;
   font-family: 'DM Sans', sans-serif;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
-.addhotel:hover{
-    background: #245f91;
-  transform: translateY(-2px);
+
+.addhotel:hover {
+  background: #245f91;
+  transform: translateY(-1px);
 }
+
+.results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
 .search-found {
-  background: #347fb5;
-  color: white;
-  padding: 11px 23px;
+  background: #edf6ff;
+  color: #244f78;
+  border: 1px solid #d4e3f1;
+  padding: 7px 16px;
   border-radius: 25px;
-  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.page-summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.Hotel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.state-message {
+  text-align: center;
+  padding: 40px 20px;
+  background: #f8fbff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  color: #475569;
+  font-size: 15px;
+}
+
+.error-box {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.retry-btn {
+  margin-top: 12px;
+  padding: 9px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #347fb5;
+  color: #ffffff;
   font-size: 14px;
   font-weight: 600;
-  display: inline-block;
-  width: fit-content;
-  margin-bottom: 20px;
+  cursor: pointer;
+}
+
+.retry-btn:hover {
+  background: #245f91;
 }

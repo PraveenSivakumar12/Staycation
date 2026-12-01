@@ -1,0 +1,53 @@
+.about-page {
+  font-family: 'DM Sans', sans-serif;
+  color: #344f68;
+  line-height: 1.7;
+}
+
+.about-page h2 {
+  font-family: 'Playfair Display', serif;
+  color: #244f78;
+  font-size: 28px;
+  margin: 0 0 12px;
+}
+
+.about-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.about-card {
+  background: #f8fbff;
+  border: 1px solid #d4e3f1;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.about-card h3 {
+  margin: 0 0 8px;
+  color: #244f78;
+  font-size: 17px;
+}
+
+.about-card p {
+  margin: 0;
+  font-size: 14px;
+  color: #5d7084;
+}
+
+.about-cta {
+  display: inline-block;
+  background: #347fb5;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 11px 22px;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.about-cta:hover {
+  background: #245f91;
+}

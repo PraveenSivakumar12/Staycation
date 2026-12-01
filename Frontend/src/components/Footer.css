@@ -1,0 +1,69 @@
+.site-footer {
+  background: #244f78;
+  color: #e2edf8;
+  font-family: 'DM Sans', sans-serif;
+  margin-top: auto;
+}
+
+.footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 5%;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.footer-brand h3 {
+  font-family: 'Playfair Display', serif;
+  color: #ffffff;
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.footer-brand p,
+.footer-contact p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #cbdcf0;
+  line-height: 1.5;
+}
+
+.footer-links h4,
+.footer-contact h4 {
+  color: #ffffff;
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-links a {
+  color: #cbdcf0;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: center;
+  padding: 14px 5%;
+  font-size: 13px;
+  color: #b5cce4;
+}
+
+@media (max-width: 720px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}

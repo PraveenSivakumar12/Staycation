@@ -1,10 +1,9 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import MainLayout from "./Layout/MainLayout";
 import Home from "./pages/Home";
-import AddHotelForm from "./pages/Addhotel";
-import AboutUs from "./pages/About";
-import Footer from "./components/Footer";
+import AddHotelPage from "./pages/Addhotel";
+import HotelDetailsPage from "./pages/HotelDetailsPage";
+import About from "./pages/About";
 
 function App() {
   return (
@@ -12,9 +11,10 @@ function App() {
       <Routes>
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Home />} />
-          <Route path="add-hotel" element={<AddHotelForm />} />
-          <Route path="about" element={<AboutUs />} />
-          <Route path="Contact" element ={<Footer/>} />
+          <Route path="hotels/:id" element={<HotelDetailsPage />} />
+          <Route path="add-hotel" element={<AddHotelPage />} />
+          <Route path="about" element={<About />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

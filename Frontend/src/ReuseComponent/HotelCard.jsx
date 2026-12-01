@@ -1,30 +1,94 @@
+import { useNavigate } from "react-router-dom";
+import { getHotelImageUrl } from "../config/api";
+import "./HotelCard.css";
 
-import './HotelCard.css'
+function HotelCard({ hotel, onEdit, onDelete }) {
+  const navigate = useNavigate();
 
-function HotelCard({ hotel,onClick }) {
+  const handleCardClick = () => {
+    navigate(`/hotels/${hotel.id}`);
+  };
 
   return (
-    <div className="Product-card" onClick={ ()=> {console.log("Hotel card clicked:", hotel.name),onClick()}}>
-
+    <article
+      className="Product-card"
+      onClick={handleCardClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleCardClick();
+        }
+      }}
+    >
       <div className="hotel-image">
-        <img src={hotel.image} alt={hotel.name} />
+        <img
+          src={getHotelImageUrl(hotel.image_path)}
+          alt={`${hotel.title} exterior view`}
+          onError={(e) => {
+            e.currentTarget.src = "/Staycation-logo.png";
+          }}
+        />
       </div>
 
       <div className="hotel-details">
-        <h3>{hotel.name}</h3>
-        <span>{hotel.city}</span>
+        <h3 className="hotel-title">{hotel.title}</h3>
 
-        <h4>{hotel.location}</h4>
+        <p className="hotel-coords">
+          Lat: {Number(hotel.latitude).toFixed(4)} | Lng:{" "}
+          {Number(hotel.longitude).toFixed(4)}
+        </p>
 
-        <p>Price: ₹{hotel.price}</p>
-
-        <p>Rating: ⭐ {hotel.rating}</p>
-
-        <p>{hotel.description}</p>
+        <p className="hotel-description">{hotel.description}</p>
       </div>
 
-    </div>
-  )
+      <div className="hotel-card-side">
+        <div className="hotel-price-box">
+          <span className="hotel-price">
+            ₹{Number(hotel.price).toLocaleString("en-IN")}
+          </span>
+          <span className="hotel-price-note">per night</span>
+        </div>
+
+        <div className="hotel-card-actions">
+          <button
+            type="button"
+            className="card-btn view-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/hotels/${hotel.id}`);
+            }}
+          >
+            View Details
+          </button>
+
+          <div className="card-crud-row">
+            <button
+              type="button"
+              className="card-btn edit-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(hotel);
+              }}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              className="card-btn delete-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(hotel);
+              }}
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
 }
 
-export default HotelCard
+export default HotelCard;
