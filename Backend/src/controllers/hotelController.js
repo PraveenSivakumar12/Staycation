@@ -1,11 +1,49 @@
 const pool = require("../config/db");
+const cloudinary = require("../config/cloudinary");
+const { Readable } = require("stream");
 const fs = require("fs");
 const path = require("path");
 
-// Helper: delete user-uploaded local image (skip external URLs and shared seed images)
+// Upload image buffer directly to Cloudinary
+const uploadToCloudinary = async (buffer) => {
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: "staycation/hotels",
+        resource_type: "image",
+      },
+      (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(result);
+        }
+      }
+    );
+
+    Readable.from([buffer]).pipe(uploadStream);
+  });
+};
+
+// Delete image from Cloudinary
+const deleteCloudinaryImage = async (publicId) => {
+  if (!publicId) return;
+
+  try {
+    await cloudinary.uploader.destroy(publicId);
+  } catch (error) {
+    console.error("Cloudinary deletion error:", error.message);
+  }
+};
+
+// Delete old local images (for records created before Cloudinary)
 const deleteLocalImage = async (imagePath) => {
   if (!imagePath) return;
-  if (!imagePath.startsWith("/uploads/") || imagePath.startsWith("/uploads/seed/")) {
+
+  if (
+    !imagePath.startsWith("/uploads/") ||
+    imagePath.startsWith("/uploads/seed/")
+  ) {
     return;
   }
 
@@ -16,10 +54,12 @@ const deleteLocalImage = async (imagePath) => {
     await fs.promises.unlink(fullPath);
   } catch (error) {
     if (error.code !== "ENOENT") {
-      console.error("Image deletion error:", error.message);
+      console.error("Local image deletion error:", error.message);
     }
   }
 };
+
+
 
 // Helper: validate hotel input fields consistently for Add and Edit
 const validateHotelFields = ({ title, description, latitude, longitude, price }) => {
@@ -61,8 +101,9 @@ const validateHotelFields = ({ title, description, latitude, longitude, price })
 };
 
 // POST /api/hotels - Add a new hotel
+
 const addHotel = async (req, res) => {
-  const uploadedPath = req.file ? `/uploads/${req.file.filename}` : null;
+  let uploadedImage = null;
 
   try {
     const { title, description, latitude, longitude, price } = req.body || {};
@@ -82,21 +123,25 @@ const addHotel = async (req, res) => {
     });
 
     if (validation.error) {
-      await deleteLocalImage(uploadedPath);
       return res.status(400).json({ message: validation.error });
     }
 
     const { data } = validation;
 
+    // Upload image to Cloudinary
+    uploadedImage = await uploadToCloudinary(req.file.buffer);
+
+    // Save hotel details and Cloudinary image information
     const result = await pool.query(
       `INSERT INTO hotels
-       (title, description, image_path, latitude, longitude, price)
-       VALUES ($1, $2, $3, $4, $5, $6)
+       (title, description, image_path, image_public_id, latitude, longitude, price)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
       [
         data.title,
         data.description,
-        uploadedPath,
+        uploadedImage.secure_url,
+        uploadedImage.public_id,
         data.latitude,
         data.longitude,
         data.price,
@@ -108,13 +153,19 @@ const addHotel = async (req, res) => {
       hotel: result.rows[0],
     });
   } catch (error) {
-    await deleteLocalImage(uploadedPath);
+    // Remove uploaded image if database insertion fails
+    if (uploadedImage) {
+      await deleteCloudinaryImage(uploadedImage.public_id);
+    }
+
     console.error("Add Hotel Error:", error);
+
     res.status(500).json({
       message: error.message || "Failed to add hotel",
     });
   }
 };
+
 
 // GET /api/hotels - Fetch hotels with search, price range filter, and offset/limit pagination
 const getHotels = async (req, res) => {
@@ -210,21 +261,23 @@ const getHotelById = async (req, res) => {
   }
 };
 
-// PUT /api/hotels/:id - Update existing hotel (image optional)
+
 const updateHotel = async (req, res) => {
-  const uploadedPath = req.file ? `/uploads/${req.file.filename}` : null;
+  let uploadedImage = null;
 
   try {
     const id = Number(req.params.id);
+
     if (!Number.isInteger(id) || id <= 0) {
-      await deleteLocalImage(uploadedPath);
       return res.status(400).json({ message: "Invalid hotel ID" });
     }
 
-    const existing = await pool.query("SELECT * FROM hotels WHERE id = $1", [id]);
+    const existing = await pool.query(
+      "SELECT * FROM hotels WHERE id = $1",
+      [id]
+    );
 
     if (existing.rows.length === 0) {
-      await deleteLocalImage(uploadedPath);
       return res.status(404).json({ message: "Hotel not found" });
     }
 
@@ -240,27 +293,40 @@ const updateHotel = async (req, res) => {
     });
 
     if (validation.error) {
-      await deleteLocalImage(uploadedPath);
       return res.status(400).json({ message: validation.error });
     }
 
     const { data } = validation;
-    const finalImagePath = uploadedPath || oldHotel.image_path;
+
+    // Upload new image only if the user selected one
+    if (req.file) {
+      uploadedImage = await uploadToCloudinary(req.file.buffer);
+    }
+
+    const finalImagePath = uploadedImage
+      ? uploadedImage.secure_url
+      : oldHotel.image_path;
+
+    const finalPublicId = uploadedImage
+      ? uploadedImage.public_id
+      : oldHotel.image_public_id;
 
     const result = await pool.query(
       `UPDATE hotels
        SET title = $1,
            description = $2,
            image_path = $3,
-           latitude = $4,
-           longitude = $5,
-           price = $6
-       WHERE id = $7
+           image_public_id = $4,
+           latitude = $5,
+           longitude = $6,
+           price = $7
+       WHERE id = $8
        RETURNING *`,
       [
         data.title,
         data.description,
         finalImagePath,
+        finalPublicId,
         data.latitude,
         data.longitude,
         data.price,
@@ -268,8 +334,13 @@ const updateHotel = async (req, res) => {
       ]
     );
 
-    if (uploadedPath && oldHotel.image_path) {
-      await deleteLocalImage(oldHotel.image_path);
+    // Delete previous image after successful database update
+    if (uploadedImage) {
+      if (oldHotel.image_public_id) {
+        await deleteCloudinaryImage(oldHotel.image_public_id);
+      } else {
+        await deleteLocalImage(oldHotel.image_path);
+      }
     }
 
     res.status(200).json({
@@ -277,32 +348,49 @@ const updateHotel = async (req, res) => {
       hotel: result.rows[0],
     });
   } catch (error) {
-    await deleteLocalImage(uploadedPath);
+    // Clean up newly uploaded image if update fails
+    if (uploadedImage) {
+      await deleteCloudinaryImage(uploadedImage.public_id);
+    }
+
     console.error("Update Hotel Error:", error);
+
     res.status(500).json({
       message: "Failed to update hotel",
     });
   }
 };
 
+
 // DELETE /api/hotels/:id - Delete hotel and optionally its local uploaded image
+
 const deleteHotel = async (req, res) => {
   try {
     const id = Number(req.params.id);
+
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({ message: "Invalid hotel ID" });
     }
 
-    const existing = await pool.query("SELECT * FROM hotels WHERE id = $1", [id]);
+    const existing = await pool.query(
+      "SELECT * FROM hotels WHERE id = $1",
+      [id]
+    );
 
     if (existing.rows.length === 0) {
       return res.status(404).json({ message: "Hotel not found" });
     }
 
-    const imagePath = existing.rows[0].image_path;
+    const hotel = existing.rows[0];
 
     await pool.query("DELETE FROM hotels WHERE id = $1", [id]);
-    await deleteLocalImage(imagePath);
+
+    // Delete the associated image
+    if (hotel.image_public_id) {
+      await deleteCloudinaryImage(hotel.image_public_id);
+    } else {
+      await deleteLocalImage(hotel.image_path);
+    }
 
     res.status(200).json({
       message: "Hotel deleted successfully",
@@ -310,11 +398,13 @@ const deleteHotel = async (req, res) => {
     });
   } catch (error) {
     console.error("Delete Hotel Error:", error);
+
     res.status(500).json({
       message: "Failed to delete hotel",
     });
   }
 };
+
 
 module.exports = {
   addHotel,

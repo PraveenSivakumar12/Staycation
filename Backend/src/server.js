@@ -39,17 +39,23 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await pool.query(`
-      CREATE TABLE IF NOT EXISTS hotels (
-        id SERIAL PRIMARY KEY,
-        title VARCHAR(255) NOT NULL,
-        description TEXT NOT NULL,
-        image_path TEXT NOT NULL,
-        latitude DOUBLE PRECISION NOT NULL,
-        longitude DOUBLE PRECISION NOT NULL,
-        price NUMERIC(10, 2) NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      )
-    `);
+  CREATE TABLE IF NOT EXISTS hotels (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    image_path TEXT NOT NULL,
+    image_public_id TEXT,
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    price NUMERIC(10, 2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
+    await pool.query(`
+  ALTER TABLE hotels
+  ADD COLUMN IF NOT EXISTS image_public_id TEXT
+`);
     console.log("PostgreSQL Connected Successfully");
 
     app.listen(PORT, () => {
