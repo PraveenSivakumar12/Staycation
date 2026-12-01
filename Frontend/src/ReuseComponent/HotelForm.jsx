@@ -60,6 +60,7 @@ function HotelForm({
       .required("Price is required"),
 
     image: Yup.mixed()
+      .nullable()
       .test("requiredOnCreate", "Hotel image is required", (value) => {
         // Image is required when adding, optional when editing an existing hotel
         if (isEditMode) return true;
