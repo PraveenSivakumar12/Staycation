@@ -10,6 +10,21 @@ function MainLayout() {
 
   return (
     <div className="app-shell">
+      <div className="shell-bg-decor" aria-hidden="true">
+        <span className="bg-orb bg-orb-top" />
+        <span className="bg-orb bg-orb-bottom" />
+        <img
+          src="/Staycation-logo.png"
+          alt=""
+          className="bg-logo-watermark bg-logo-left"
+        />
+        <img
+          src="/Staycation-logo.png"
+          alt=""
+          className="bg-logo-watermark bg-logo-right"
+        />
+      </div>
+
       <Navbar />
 
       <div className="main-scroll-area">
@@ -17,7 +32,15 @@ function MainLayout() {
           {isHomePage && <Sidebar />}
 
           <main className="content">
-            <Outlet />
+            <img
+              src="/Staycation-logo.png"
+              alt=""
+              aria-hidden="true"
+              className="content-corner-watermark"
+            />
+            <div className="content-inner">
+              <Outlet />
+            </div>
           </main>
         </div>
 

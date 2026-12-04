@@ -30,14 +30,16 @@ function Home() {
   const [hotelToEdit, setHotelToEdit] = useState(null);
   const [hotelToDelete, setHotelToDelete] = useState(null);
 
-  // Fetch hotels whenever filters or current page change
+  // Fetch hotels whenever active search/filters or current page change
   useEffect(() => {
     dispatch(fetchHotels());
   }, [
     dispatch,
-    filters.search,
+    filters.navSearch,
+    filters.sidebarSearch,
     filters.minPrice,
     filters.maxPrice,
+    filters.activeMode,
     pagination.currentPage,
   ]);
 
@@ -79,16 +81,21 @@ function Home() {
 
   const handlePageChange = (newPage) => {
     dispatch(setCurrentPage(newPage));
-    const scrollArea = document.querySelector(".main-scroll-area");
-    if (scrollArea) {
-      scrollArea.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const seoTitle = filters.search
-    ? `Hotels matching "${filters.search}" | Staycation`
+  const activeSearchQuery =
+    filters.activeMode === "navbar" ? filters.navSearch : filters.sidebarSearch;
+
+  const hasActiveFilters = Boolean(
+    filters.navSearch.trim() ||
+      filters.sidebarSearch.trim() ||
+      filters.minPrice ||
+      filters.maxPrice
+  );
+
+  const seoTitle = activeSearchQuery.trim()
+    ? `Hotels matching "${activeSearchQuery.trim()}" | Staycation`
     : "Staycation | Find & Manage Hotels";
 
   return (
@@ -101,22 +108,53 @@ function Home() {
         />
       </Helmet>
 
-      <div className="hotel-page-header">
+      <section className="hotel-page-header">
+        <img
+          src="/Staycation-logo.png"
+          alt=""
+          aria-hidden="true"
+          className="hero-bg-watermark"
+        />
+
         <div className="header-text">
-          <h2>Explore Hotels</h2>
-          <span>Make your trip restful and comfortable</span>
+          <span className="hero-eyebrow">Book • Stay • Relax</span>
+          <h2>Explore Handpicked Stays</h2>
+          <p className="hero-subtitle">
+            Make your trip restful and comfortable with verified listings and
+            live location maps.
+          </p>
+          <div className="hero-actions">
+            <button type="button" className="addhotel" onClick={handleOpenAdd}>
+              + Add Hotel
+            </button>
+          </div>
         </div>
 
-        <button type="button" className="addhotel" onClick={handleOpenAdd}>
-          + Add Hotel
-        </button>
-      </div>
+        <div className="hero-logo-showcase" aria-hidden="true">
+          <img
+            src="/Staycation-logo.png"
+            alt="Staycation"
+            className="hero-showcase-img"
+          />
+        </div>
+      </section>
 
       <div className="results-bar">
-        <span className="search-found">
-          {pagination.totalHotels}{" "}
-          {pagination.totalHotels === 1 ? "hotel found" : "hotels found"}
-        </span>
+        <div className="results-left">
+          <span className="search-found">
+            {pagination.totalHotels}{" "}
+            {pagination.totalHotels === 1 ? "hotel found" : "hotels found"}
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="clear-filters-pill"
+              onClick={() => dispatch(resetFilters())}
+            >
+              Clear filters &times;
+            </button>
+          )}
+        </div>
         {pagination.totalHotels > 0 && (
           <span className="page-summary">
             Page {pagination.currentPage} of {pagination.totalPages}
@@ -125,11 +163,28 @@ function Home() {
       </div>
 
       {status === "loading" && (
-        <div className="state-message">Loading hotels...</div>
+        <div className="loading-skeleton-list" aria-busy="true">
+          {[1, 2, 3].map((item) => (
+            <div key={item} className="skeleton-card">
+              <div className="skeleton-img" />
+              <div className="skeleton-lines">
+                <div className="skeleton-line title" />
+                <div className="skeleton-line short" />
+                <div className="skeleton-line" />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
 
       {status === "failed" && (
         <div className="state-message error-box">
+          <img
+            src="/Staycation-logo.png"
+            alt=""
+            aria-hidden="true"
+            className="state-logo"
+          />
           <p>{error || "Could not load hotels from the server."}</p>
           <button
             type="button"
@@ -143,14 +198,34 @@ function Home() {
 
       {status !== "loading" && status !== "failed" && hotels.length === 0 && (
         <div className="state-message empty-box">
-          <p>No hotels found matching your filters.</p>
-          <button
-            type="button"
-            className="retry-btn"
-            onClick={() => dispatch(resetFilters())}
-          >
-            Clear Filters
-          </button>
+          <img
+            src="/Staycation-logo.png"
+            alt="Staycation"
+            className="state-logo"
+          />
+          <h3>No matching stays found</h3>
+          <p>
+            Try adjusting your search keywords or budget range, or add a new
+            hotel listing.
+          </p>
+          <div className="state-actions">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="retry-btn"
+                onClick={() => dispatch(resetFilters())}
+              >
+                Clear Filters
+              </button>
+            )}
+            <button
+              type="button"
+              className="addhotel"
+              onClick={handleOpenAdd}
+            >
+              + Add Hotel
+            </button>
+          </div>
         </div>
       )}
 

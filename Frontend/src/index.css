@@ -1,5 +1,30 @@
-*{
-    padding: 0%;
-    margin: 0%;
-    box-sizing: border-box;
+:root {
+  --navy-deep: #0f294a;
+  --navy-brand: #1c426e;
+  --navy-text: #244f78;
+  --sky-primary: #347fb5;
+  --sky-hover: #245f91;
+  --sky-soft: #edf6ff;
+  --sky-tint: #f4f8ff;
+  --border-soft: #d7e6f5;
+  --amber-warm: #f59e0b;
+  --amber-soft: #fef3c7;
+  --text-muted: #5d7084;
+  --surface-white: #ffffff;
+  --shadow-soft: 0 6px 24px rgba(15, 41, 74, 0.07);
+  --shadow-hover: 0 12px 30px rgba(15, 41, 74, 0.13);
+}
+
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--navy-text);
+  background-color: var(--sky-tint);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }

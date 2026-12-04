@@ -138,13 +138,20 @@ function HotelForm({
   const formCard = (
     <div className="hotel-form">
       <div className="hotel-form-header">
-        <div>
-          <h2>{isEditMode ? "Edit Hotel Details" : "Add New Hotel"}</h2>
-          <p className="hotel-form-subtitle">
-            {isEditMode
-              ? "Update hotel information or upload a new photo."
-              : "Fill in the details below to list a new hotel."}
-          </p>
+        <div className="hotel-form-title-group">
+          <img
+            src="/Staycation-logo.png"
+            alt="Staycation"
+            className="form-brand-crest"
+          />
+          <div>
+            <h2>{isEditMode ? "Edit Hotel Details" : "Add New Hotel"}</h2>
+            <p className="hotel-form-subtitle">
+              {isEditMode
+                ? "Update hotel information or upload a new photo."
+                : "Fill in the details below to list a new hotel."}
+            </p>
+          </div>
         </div>
         {onClose && (
           <button
@@ -334,7 +341,28 @@ function HotelForm({
     return <div className="hotel-form-container">{formCard}</div>;
   }
 
-  return <div className="hotel-form-page-wrapper">{formCard}</div>;
+  return (
+    <div className="hotel-form-page-wrapper">
+      <aside className="form-side-showcase" aria-hidden="true">
+        <img
+          src="/Staycation-logo.png"
+          alt=""
+          className="form-side-logo"
+        />
+        <h3>Host on Staycation</h3>
+        <p>
+          Showcase your property with crisp photos, nightly rates, and exact
+          coordinates for travelers exploring the map.
+        </p>
+        <ul className="form-side-tips">
+          <li>High-resolution JPG, PNG, or WebP cover image</li>
+          <li>One-click geolocation coordinate detection</li>
+          <li>Instant listing updates across search &amp; map</li>
+        </ul>
+      </aside>
+      {formCard}
+    </div>
+  );
 }
 
 export default HotelForm;

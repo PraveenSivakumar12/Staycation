@@ -9,9 +9,17 @@ export const fetchHotels = createAsyncThunk(
   async (params = {}, { getState, rejectWithValue }) => {
     try {
       const state = getState().hotels;
-      const search = params.search ?? state.filters.search;
-      const minPrice = params.minPrice ?? state.filters.minPrice;
-      const maxPrice = params.maxPrice ?? state.filters.maxPrice;
+      const activeSearch =
+        state.filters.activeMode === "navbar"
+          ? state.filters.navSearch
+          : state.filters.sidebarSearch;
+      const search = params.search ?? activeSearch;
+      const minPrice =
+        params.minPrice ??
+        (state.filters.activeMode === "sidebar" ? state.filters.minPrice : "");
+      const maxPrice =
+        params.maxPrice ??
+        (state.filters.activeMode === "sidebar" ? state.filters.maxPrice : "");
       const page = params.page ?? state.pagination.currentPage;
       const limit = params.limit ?? state.pagination.limit;
       const offset = (page - 1) * limit;
@@ -134,9 +142,11 @@ const initialState = {
     offset: 0,
   },
   filters: {
-    search: "",
+    navSearch: "",
+    sidebarSearch: "",
     minPrice: "",
     maxPrice: "",
+    activeMode: "none", // "none" | "navbar" | "sidebar"
   },
   status: "idle", // "idle" | "loading" | "succeeded" | "failed"
   detailStatus: "idle",
@@ -149,19 +159,39 @@ const hotelsSlice = createSlice({
   name: "hotels",
   initialState,
   reducers: {
-    setFilters(state, action) {
+    setNavbarSearch(state, action) {
+      const query = action.payload ?? "";
       state.filters = {
-        ...state.filters,
-        ...action.payload,
+        navSearch: query,
+        sidebarSearch: "",
+        minPrice: "",
+        maxPrice: "",
+        activeMode: query.trim() ? "navbar" : "none",
+      };
+      // Reset to page 1 whenever search changes
+      state.pagination.currentPage = 1;
+    },
+    setSidebarFilters(state, action) {
+      const { search = "", minPrice = "", maxPrice = "" } = action.payload || {};
+      const hasAny =
+        Boolean(search.trim()) || minPrice !== "" || maxPrice !== "";
+      state.filters = {
+        navSearch: "",
+        sidebarSearch: search,
+        minPrice,
+        maxPrice,
+        activeMode: hasAny ? "sidebar" : "none",
       };
       // Reset to page 1 whenever filters change
       state.pagination.currentPage = 1;
     },
     resetFilters(state) {
       state.filters = {
-        search: "",
+        navSearch: "",
+        sidebarSearch: "",
         minPrice: "",
         maxPrice: "",
+        activeMode: "none",
       };
       state.pagination.currentPage = 1;
     },
@@ -271,7 +301,8 @@ const hotelsSlice = createSlice({
 });
 
 export const {
-  setFilters,
+  setNavbarSearch,
+  setSidebarFilters,
   resetFilters,
   setCurrentPage,
   clearSuccessMessage,

@@ -1,26 +1,44 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { resetFilters, setFilters } from "../features/hotels/hotelsSlice";
+import { resetFilters, setSidebarFilters } from "../features/hotels/hotelsSlice";
 import "./Sidebar.css";
+
+const BUDGET_PRESETS = [
+  { label: "Under ₹3,000", minPrice: "", maxPrice: "3000" },
+  { label: "₹3k – ₹7k", minPrice: "3000", maxPrice: "7000" },
+  { label: "₹7,000+", minPrice: "7000", maxPrice: "" },
+];
 
 function SidebarForm({ appliedFilters, onAfterAction }) {
   const dispatch = useDispatch();
 
   const [localFilters, setLocalFilters] = useState({
-    search: appliedFilters.search,
+    search: appliedFilters.sidebarSearch,
     minPrice: appliedFilters.minPrice,
     maxPrice: appliedFilters.maxPrice,
   });
 
   const handleApply = (e) => {
     e.preventDefault();
-    dispatch(setFilters(localFilters));
+    dispatch(setSidebarFilters(localFilters));
     if (onAfterAction) onAfterAction();
   };
 
   const handleReset = () => {
     setLocalFilters({ search: "", minPrice: "", maxPrice: "" });
     dispatch(resetFilters());
+    if (onAfterAction) onAfterAction();
+  };
+
+  const handlePreset = (preset) => {
+    const next = {
+      ...localFilters,
+      minPrice: preset.minPrice,
+      maxPrice: preset.maxPrice,
+    };
+    setLocalFilters(next);
+    dispatch(setSidebarFilters(next));
     if (onAfterAction) onAfterAction();
   };
 
@@ -86,6 +104,24 @@ function SidebarForm({ appliedFilters, onAfterAction }) {
             aria-label="Maximum price"
           />
         </div>
+
+        <div className="preset-chips" aria-label="Quick price presets">
+          {BUDGET_PRESETS.map((preset) => {
+            const isSelected =
+              String(localFilters.minPrice) === preset.minPrice &&
+              String(localFilters.maxPrice) === preset.maxPrice;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                className={`preset-chip ${isSelected ? "active" : ""}`}
+                onClick={() => handlePreset(preset)}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <button type="submit" className="filter-btn">
@@ -102,9 +138,9 @@ function Sidebar() {
   const appliedFilters = useSelector((state) => state.hotels.filters);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const filterKey = `${appliedFilters.search}-${appliedFilters.minPrice}-${appliedFilters.maxPrice}`;
+  const filterKey = `${appliedFilters.sidebarSearch}-${appliedFilters.minPrice}-${appliedFilters.maxPrice}-${appliedFilters.activeMode}`;
   const activeCount = [
-    appliedFilters.search.trim(),
+    appliedFilters.sidebarSearch.trim(),
     appliedFilters.minPrice,
     appliedFilters.maxPrice,
   ].filter(Boolean).length;
@@ -147,6 +183,23 @@ function Sidebar() {
           appliedFilters={appliedFilters}
           onAfterAction={() => setMobileFiltersOpen(false)}
         />
+      </div>
+
+      {/* Decorative Staycation showcase filling empty vertical sidebar area on desktop */}
+      <div className="sidebar-brand-card">
+        <div className="sidebar-brand-visual">
+          <img
+            src="/Staycation-logo.png"
+            alt="Staycation — Book, Stay, Relax"
+            className="sidebar-brand-logo"
+          />
+        </div>
+        <p className="sidebar-brand-caption">
+          Curated stays with interactive map pins and transparent nightly rates.
+        </p>
+        <Link to="/add-hotel" className="sidebar-brand-cta">
+          List Your Property &rarr;
+        </Link>
       </div>
     </aside>
   );

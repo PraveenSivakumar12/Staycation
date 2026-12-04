@@ -6,11 +6,20 @@ function Footer() {
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-brand">
-          <h3>Staycation</h3>
-          <p>
-            Discover comfortable hotels, explore exact map locations, and manage
-            your listings easily.
-          </p>
+          <div className="footer-logo-badge">
+            <img
+              src="/Staycation-logo.png"
+              alt="Staycation Logo"
+              className="footer-logo-img"
+            />
+          </div>
+          <div>
+            <h3>Staycation</h3>
+            <p>
+              Discover comfortable hotels, explore exact map locations, and
+              manage your listings easily.
+            </p>
+          </div>
         </div>
 
         <div className="footer-links">
@@ -24,6 +33,7 @@ function Footer() {
           <h4>Contact</h4>
           <p>support@staycation.local</p>
           <p>Chennai, Tamil Nadu, India</p>
+          <span className="footer-tagline-pill">Book • Stay • Relax</span>
         </div>
       </div>
 
